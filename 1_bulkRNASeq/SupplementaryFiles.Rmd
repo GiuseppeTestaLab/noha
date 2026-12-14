@@ -15,7 +15,7 @@ params:
     DEA_CTL04: '~/DataDir/bulkRNASeq/5.DifferentialExpression/CTL04/DEARes.rds'
     DEA_CTL08: '~/DataDir/bulkRNASeq/5.DifferentialExpression/CTL08/DEARes.rds'
 
-    OutputFolder: './3_DifferentialExpression/DEA_excel_files/'
+    OutputFolder: '~/DataDir/ANNOTARE/ToUpload/ForAnnotare/Counts/'
 ---
 
 # 1. Environment Set Up
@@ -36,49 +36,49 @@ library(SummarizedExperiment)
 
 # 2. Reference compounds
 
-<!-- Saving CTL04 count matrix -->
+Saving CTL04 count matrix
 
-<!-- ## 2.1 Count and sample matrices saving -->
+## 2.1 Count and sample matrices saving
 
-<!-- ```{r} -->
-<!-- SE_CTL04 <- readRDS(params$SE_CTL04) -->
-<!-- SE_CTL04 <- SE_CTL04[!duplicated(rowData(SE_CTL04)$GeneName), ] -->
-<!-- rownames(SE_CTL04) <- rowData(SE_CTL04)$GeneName -->
-<!-- #SE_Bio <- RNASeqBulkExploratory::normTmmSE(SE_Bio) -->
+```{r}
+SE_CTL04 <- readRDS(params$SE_CTL04)
+SE_CTL04 <- SE_CTL04[!duplicated(rowData(SE_CTL04)$GeneName), ]
+rownames(SE_CTL04) <- rowData(SE_CTL04)$GeneName
+#SE_Bio <- RNASeqBulkExploratory::normTmmSE(SE_Bio)
 
-<!-- write.table(assays(SE_CTL04)$counts, file = paste0(params$OutputFolder, "Counts_CTL04.txt"), quote = FALSE, sep = "\t") -->
-<!-- #write.table(assays(SE_Bio)$logcpm[geneNames, ], file = "~/DataDir/Collaboration/Chris/Output/Genes_LogCpm.txt", quote = FALSE, sep = "\t") -->
-<!-- ``` -->
+write.table(assays(SE_CTL04)$counts, file = paste0(params$OutputFolder, "Counts_CTL04.txt"), quote = FALSE, sep = "\t")
+#write.table(assays(SE_Bio)$logcpm[geneNames, ], file = "~/DataDir/Collaboration/Chris/Output/Genes_LogCpm.txt", quote = FALSE, sep = "\t")
+```
 
-<!-- ```{r} -->
-<!-- colData(SE_CTL04) %>% colnames() -->
-<!-- ``` -->
+```{r}
+colData(SE_CTL04) %>% colnames()
+```
 
-<!-- Saving CTL04 sample sheet -->
+Saving CTL04 sample sheet
 
-<!-- ```{r} -->
-<!-- openxlsx::write.xlsx(colData(SE_CTL04) %>% as.data.frame() %>% dplyr::select(c("Condition", "Pathway", "Line", "Sex")), paste0(params$OutputFolder, "SampleSheet_CTL04.xlsx"), rowNames = TRUE, headerStyle = openxlsx::createStyle(textDecoration = "Bold")) -->
-<!-- ``` -->
+```{r}
+openxlsx::write.xlsx(colData(SE_CTL04) %>% as.data.frame() %>% dplyr::select(c("Condition", "Pathway", "Line", "Sex")), paste0(params$OutputFolder, "SampleSheet_CTL04.xlsx"), rowNames = TRUE, headerStyle = openxlsx::createStyle(textDecoration = "Bold"))
+```
 
-<!-- Saving CTL08 count matrix -->
+Saving CTL08 count matrix
 
-<!-- ```{r} -->
-<!-- SE_CTL08 <- readRDS(params$SE_CTL08) -->
-<!-- SE_CTL08 <- SE_CTL08[!duplicated(rowData(SE_CTL08)$GeneName), ] -->
-<!-- rownames(SE_CTL08) <- rowData(SE_CTL08)$GeneName -->
+```{r}
+SE_CTL08 <- readRDS(params$SE_CTL08)
+SE_CTL08 <- SE_CTL08[!duplicated(rowData(SE_CTL08)$GeneName), ]
+rownames(SE_CTL08) <- rowData(SE_CTL08)$GeneName
 
-<!-- write.table(assays(SE_CTL08)$counts, file = paste0(params$OutputFolder, "Counts_CTL08.txt"), quote = FALSE, sep = "\t") -->
-<!-- ``` -->
+write.table(assays(SE_CTL08)$counts, file = paste0(params$OutputFolder, "Counts_CTL08.txt"), quote = FALSE, sep = "\t")
+```
 
-<!-- ```{r} -->
-<!-- colData(SE_CTL08) %>% colnames() -->
-<!-- ``` -->
+```{r}
+colData(SE_CTL08) %>% colnames()
+```
 
-<!-- Saving CTL08 sample sheet -->
+Saving CTL08 sample sheet
 
-<!-- ```{r} -->
-<!-- openxlsx::write.xlsx(colData(SE_CTL08) %>% as.data.frame() %>% dplyr::select(c("Condition", "Pathway", "Line", "Sex", "SeqRun")), paste0(params$OutputFolder, "SampleSheet_CTL08.xlsx"), rowNames = TRUE, headerStyle = openxlsx::createStyle(textDecoration = "Bold")) -->
-<!-- ``` -->
+```{r}
+openxlsx::write.xlsx(colData(SE_CTL08) %>% as.data.frame() %>% dplyr::select(c("Condition", "Pathway", "Line", "Sex", "SeqRun")), paste0(params$OutputFolder, "SampleSheet_CTL08.xlsx"), rowNames = TRUE, headerStyle = openxlsx::createStyle(textDecoration = "Bold"))
+```
 
 ## 2.2 Saving all genes with p-value and DEGs
 
