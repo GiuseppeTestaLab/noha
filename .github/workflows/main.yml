@@ -29,9 +29,9 @@ jobs:
 
       # install the python needed
       - name: setup python
-        uses: actions/setup-python@v2
+        uses: actions/setup-python@v7
         with:
-          python-version: 3.9 
+          python-version: '3.11'
 
       # install dependencies to run jupyter nbconvert
       - name: install dependencies
