@@ -30,9 +30,10 @@ Condition_2 <- params$Condition_2
 __Top GO Analysis for `r Condition_1` `r Condition_2`__
 
 ## 1. Environment Set Up
-
+                                                  
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, warning = FALSE, dev = c("png","cairo_pdf"))
+#knitr::opts_chunk$set(echo = TRUE, warning = FALSE, dev = c("cairo_pdf")) #to have images as pdf
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE)
 ```
 
 ```{r EnvironmentSetupII, collapse=TRUE}
@@ -50,7 +51,7 @@ library(tidyr)
 library(dplyr)
 library(SummarizedExperiment)
 library(sechm)
-
+source("../../barplot_extTerm.R")
 source("../../plotGenesInTerm_v2.R")
 ```
 
@@ -134,7 +135,7 @@ The results of the differential expression analysis are visualized by Volcano pl
 plotVolcanoSE(SE=SE_DEA, FdrTh=FdrTh, logFcTh=logFcTh, FdrCeil=1e-10, logFcCeil=4)
 ```
 
-### 4.3 Heatmap for significant genes 
+### 4.2 Heatmap for significant genes 
 
 Heatmaps for DEGs, showing scaled vst values. 
 
@@ -249,7 +250,7 @@ GOTable(ResBPUp$ResSel, maxGO=20)
 #### __Result visualization: Barplot__
 
 ```{r BPBarplot, eval=BpEval, collapse=TRUE, fig.height=8.5, fig.width=16, fig.path=OutputFolder}
-topGOBarplotAll(TopGOResAll=ResBPAll$ResSel, TopGOResDown=ResBPDown$ResSel, TopGOResUp=ResBPUp$ResSel, 
+topGOBarplotAll_ext(TopGOResAll=ResBPAll$ResSel, TopGOResDown=ResBPDown$ResSel, TopGOResUp=ResBPUp$ResSel, 
                 terms=8, pvalTh=0.01, plotTitle=NULL)
 ```
 
@@ -320,7 +321,7 @@ GOTable(ResMFUp$ResSel, maxGO=20)
 #### __Result visualization: Barplot__
 
 ```{r MFBarplot, eval=MfEval, collapse=TRUE, fig.height=8.5, fig.width=16, fig.path=OutputFolder}
-topGOBarplotAll(TopGOResAll=ResMFAll$ResSel, TopGOResDown=ResMFDown$ResSel, TopGOResUp=ResMFUp$ResSel, 
+topGOBarplotAll_ext(TopGOResAll=ResMFAll$ResSel, TopGOResDown=ResMFDown$ResSel, TopGOResUp=ResMFUp$ResSel, 
                 terms=8, pvalTh=0.01, plotTitle=NULL)
 ```
 
@@ -356,8 +357,6 @@ ResCCAll <- topGOResults(Genes=GeneVectors$DEGenes, gene2GO=CCann, ontology='CC'
                          desc=NULL, nodeSize=15, algorithm='weight01', statistic='fisher', 
                          EnTh=params$GoEnTh, PvalTh=params$GoPvalTh, minTerms=12, geneTh=4,
                          saveRes=TRUE, outDir=OutputFolder, fileName='CCAll')
-
-#write.table(ResCCAll$ResAll, file=paste0(OutputFolder, 'TopGO/CCAllResults.txt'), sep='\t', row.names=FALSE)
 ```
 
 
@@ -393,7 +392,7 @@ GOTable(ResCCUp$ResSel, maxGO=20)
 #### __Result visualization: Barplot__
 
 ```{r CCBarplot, eval=CcEval, collapse=TRUE, fig.height=8.5, fig.width=16, fig.path=OutputFolder}
-topGOBarplotAll(TopGOResAll=ResCCAll$ResSel, TopGOResDown=ResCCDown$ResSel, TopGOResUp=ResCCUp$ResSel, 
+topGOBarplotAll_ext(TopGOResAll=ResCCAll$ResSel, TopGOResDown=ResCCDown$ResSel, TopGOResUp=ResCCUp$ResSel, 
                 terms=8, pvalTh=0.01, plotTitle=NULL)
 ```
 
@@ -421,8 +420,7 @@ plotGenesInTerm_v2(ResCCUp$ResSel, ResCCUp$GOdata, SE_DEA, nterms=8, ngenes=12, 
 ```{r SaveSession}
 SessionInfo <- sessionInfo()
 Date <- date()
-#
-save.image(paste0(OutputFolder, Dataset, 'FunctionalAnalysisWorkspace.RData'))
+#save.image(paste0(OutputFolder, Dataset, 'FunctionalAnalysisWorkspace.RData'))
 ```
 
 ```{r, collapse=FALSE}

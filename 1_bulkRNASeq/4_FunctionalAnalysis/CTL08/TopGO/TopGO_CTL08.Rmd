@@ -30,9 +30,10 @@ Condition_2 <- params$Condition_2
 __Top GO Analysis for `r Condition_1` `r Condition_2`__
 
 ## 1. Environment Set Up
-
+                                                  
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, warning = FALSE, dev = c("png","cairo_pdf"))
+#knitr::opts_chunk$set(echo = TRUE, warning = FALSE, dev = c("cairo_pdf")) #to have images as pdf
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE)
 ```
 
 ```{r EnvironmentSetupII, collapse=TRUE}
@@ -50,7 +51,7 @@ library(tidyr)
 library(dplyr)
 library(SummarizedExperiment)
 library(sechm)
-
+source("../../barplot_extTerm.R")
 source("../../plotGenesInTerm_v2.R")
 ```
 
@@ -108,6 +109,7 @@ names(rowData(SE_DEA))[which(names(rowData(SE_DEA))=='padj')] <- 'FDR'
 __`r dim(rowData(SE_DEA))[1]`__ genes in __`r dim(colData(SE_DEA))[2]`__ samples have been testes for differential expression. 
  
 Imposing a threshold of `r logFcTh` on the Log2FC and `r FdrTh` on the FDR (as specified in parameters), __`r dim(dplyr::filter(data.frame(rowData(SE_DEA)), FDR < FdrTh & abs(logFC) > logFcTh))[1]`__ genes are selected:  __`r dim(dplyr::filter(data.frame(rowData(SE_DEA)), FDR < FdrTh & logFC > logFcTh))[1]`__ up-regulated genes and __`r dim(dplyr::filter(data.frame(rowData(SE_DEA)), FDR < FdrTh & logFC <  -logFcTh))[1]`__ down-regulated genes. 
+ 
 
 
 ****
@@ -120,11 +122,14 @@ An interactive table show the results for the top 500 DEGs (ranked according to 
 DEGsTable(SE_DEA, FdrTh=0.01, logFcTh=1, maxGenes=500, saveDEGs=TRUE, outDir=OutputFolder)
 ```
 
+
 ****
 
 ## 4. RESULTS VISUALIZATION
 
 ### 4.1 Volcano plot
+
+The results of the differential expression analysis are visualized by Volcano plot. An interactive version is included in the html (only genes with FDR < threshold), while a static version is saved.  
 
 ```{r Volcano, fig.align='center', fig.width=12, fig.height=12}
 plotVolcanoSE(SE=SE_DEA, FdrTh=FdrTh, logFcTh=logFcTh, FdrCeil=1e-10, logFcCeil=4)
@@ -151,12 +156,11 @@ metadata(SE_DEA)$anno_colors <- list(Condition = c('DMSO' = 'grey30', 'CTL' = 'a
                  'LivX_Ag' = '#00B6EB', 'LivX_Inh' = '#00B6EB50', 
                  'Ret_Ag' = '#A58AFF', 'Ret_Inh' = '#A58AFF50', 
                  'Thyr_Ag' = '#FB61D7', 'Thyr_Inh' = '#FB61D750'
-                 ), SeqRun = c("20210310" = "orange", "20210724"  = "green4", "20220422" = 
-                                          "#66ACB7"))
+                 ), SeqRun = c("20210310" = "orange", "20210724"  = "green4", "20220422" = "#66ACB7"))
 
 sechm(SE_DEA, features=DEGs$GeneName, assayName="vst", gaps_at="Condition", show_rownames=FALSE,
       top_annotation=c('Condition', 'SeqRun'), hmcols=ScaledCols, show_colnames=TRUE,
-      do.scale=TRUE, breaks=0.85, column_title = "Scaled Vst Values")
+      do.scale=TRUE, breaks=0.85)
 ```
 
 
@@ -172,9 +176,12 @@ For each specified domain of the ontology:
 
 ### 5.1 Selection of modulated genes and generation of gene vectors
 
+I generate vectors for the gene universe, all modulated genes, up-regulated genes and down-regulated genes in the format required by TopGo.
+
 ```{r TopGOSetI}
 GeneVectors <- topGOGeneVectors(SE_DEA, FdrTh=FdrTh, logFcTh=logFcTh)
 ```
+
 
 Therefore: 
 
@@ -182,6 +189,9 @@ Therefore:
  * modulated genes: __`r table(GeneVectors$DEGenes)['1']`__ genes
  * down-regulated genes:  __`r table(GeneVectors$DEGenesDown)['1']`__  genes of interest
  * up-regulated genes:  __`r table(GeneVectors$DEGenesUp)['1']`__ genes of interest  
+
+
+Then I set parameters according to the gene ontology domains to be evaluated. By default, Biological Process and Molecular Function domains are interrogated.
 
 
 ```{r TopGOSetII}
@@ -223,6 +233,7 @@ GOTable(ResBPDown$ResSel, maxGO=20)
 ```
 
 
+
 #### __Biological Process Analysis for UP-REGULATED genes__: `r length(GeneVectors$DEGenesUp[GeneVectors$DEGenesUp==1])` genes
 
 ```{r BPUp, eval=BpEval, collapse=TRUE}
@@ -239,7 +250,7 @@ GOTable(ResBPUp$ResSel, maxGO=20)
 #### __Result visualization: Barplot__
 
 ```{r BPBarplot, eval=BpEval, collapse=TRUE, fig.height=8.5, fig.width=16, fig.path=OutputFolder}
-topGOBarplotAll(TopGOResAll=ResBPAll$ResSel, TopGOResDown=ResBPDown$ResSel, TopGOResUp=ResBPUp$ResSel, 
+topGOBarplotAll_ext(TopGOResAll=ResBPAll$ResSel, TopGOResDown=ResBPDown$ResSel, TopGOResUp=ResBPUp$ResSel, 
                 terms=8, pvalTh=0.01, plotTitle=NULL)
 ```
 
@@ -259,6 +270,7 @@ plotGenesInTerm_v2(ResBPDown$ResSel, ResBPDown$GOdata, SE_DEA, nterms=8, ngenes=
 ```{r genesInTerm_BPUp, collapse=TRUE, fig.width=15, fig.height=5, fig.path=OutputFolder}
 plotGenesInTerm_v2(ResBPUp$ResSel, ResBPUp$GOdata, SE_DEA, nterms=8, ngenes=12, plotTitle='Genes in Term - Up DEGs', Interactive=FALSE, fillCol='red')
 ```
+
 
 ### 5.3 TopGO analysis: Molecular Function
 
@@ -309,7 +321,7 @@ GOTable(ResMFUp$ResSel, maxGO=20)
 #### __Result visualization: Barplot__
 
 ```{r MFBarplot, eval=MfEval, collapse=TRUE, fig.height=8.5, fig.width=16, fig.path=OutputFolder}
-topGOBarplotAll(TopGOResAll=ResMFAll$ResSel, TopGOResDown=ResMFDown$ResSel, TopGOResUp=ResMFUp$ResSel, 
+topGOBarplotAll_ext(TopGOResAll=ResMFAll$ResSel, TopGOResDown=ResMFDown$ResSel, TopGOResUp=ResMFUp$ResSel, 
                 terms=8, pvalTh=0.01, plotTitle=NULL)
 ```
 
@@ -380,7 +392,7 @@ GOTable(ResCCUp$ResSel, maxGO=20)
 #### __Result visualization: Barplot__
 
 ```{r CCBarplot, eval=CcEval, collapse=TRUE, fig.height=8.5, fig.width=16, fig.path=OutputFolder}
-topGOBarplotAll(TopGOResAll=ResCCAll$ResSel, TopGOResDown=ResCCDown$ResSel, TopGOResUp=ResCCUp$ResSel, 
+topGOBarplotAll_ext(TopGOResAll=ResCCAll$ResSel, TopGOResDown=ResCCDown$ResSel, TopGOResUp=ResCCUp$ResSel, 
                 terms=8, pvalTh=0.01, plotTitle=NULL)
 ```
 
@@ -408,13 +420,11 @@ plotGenesInTerm_v2(ResCCUp$ResSel, ResCCUp$GOdata, SE_DEA, nterms=8, ngenes=12, 
 ```{r SaveSession}
 SessionInfo <- sessionInfo()
 Date <- date()
-#
-save.image(paste0(OutputFolder, Dataset, 'FunctionalAnalysisWorkspace.RData'))
+#save.image(paste0(OutputFolder, Dataset, 'FunctionalAnalysisWorkspace.RData'))
 ```
 
 ```{r, collapse=FALSE}
 SessionInfo
 Date
 ```
-
 
